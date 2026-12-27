@@ -2,7 +2,7 @@ import React from 'react';
 import { StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 import { colors, radius, spacing, typography } from '@/theme';
 
-export type BadgeTone = 'neutral' | 'primary' | 'success' | 'warning' | 'danger';
+export type BadgeTone = 'neutral' | 'primary' | 'info' | 'success' | 'warning' | 'danger';
 
 interface BadgeProps {
   label: string;
@@ -49,6 +49,10 @@ const toneContainer: Record<BadgeTone, ViewStyle> = {
     backgroundColor: colors.primarySoft,
     borderColor: colors.primaryBorder,
   },
+  info: {
+    backgroundColor: colors.infoSoft,
+    borderColor: colors.infoBorder,
+  },
   success: {
     backgroundColor: colors.successSoft,
     borderColor: colors.successBorder,
@@ -66,6 +70,7 @@ const toneContainer: Record<BadgeTone, ViewStyle> = {
 const toneDot: Record<BadgeTone, ViewStyle> = {
   neutral: { backgroundColor: colors.textSecondary },
   primary: { backgroundColor: colors.primary },
+  info: { backgroundColor: colors.info },
   success: { backgroundColor: colors.success },
   warning: { backgroundColor: colors.warning },
   danger: { backgroundColor: colors.danger },
@@ -74,7 +79,8 @@ const toneDot: Record<BadgeTone, ViewStyle> = {
 const toneText: Record<BadgeTone, { color: string }> = {
   neutral: { color: colors.textSecondary },
   primary: { color: colors.primary },
-  success: { color: colors.success },
-  warning: { color: colors.warning },
-  danger: { color: colors.danger },
+  info: { color: colors.infoText },
+  success: { color: colors.successText },
+  warning: { color: colors.warningText },
+  danger: { color: colors.dangerText },
 };

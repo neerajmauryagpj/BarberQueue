@@ -1,7 +1,7 @@
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { colors, radius, spacing, typography } from '@/theme';
+import { colors, radius, shadows, spacing, typography } from '@/theme';
 
 interface BrandLogoProps {
   compact?: boolean;
@@ -10,10 +10,10 @@ interface BrandLogoProps {
 export function BrandLogo({ compact = false }: BrandLogoProps) {
   return (
     <View style={[styles.container, compact && styles.compact]}>
-      <View style={[styles.iconBox, compact && styles.iconBoxCompact]}>
+      <View style={[styles.iconBox, compact && styles.iconBoxCompact, shadows.primary]}>
         <Ionicons
           name="cut"
-          size={compact ? 22 : 30}
+          size={compact ? 20 : 28}
           color={colors.textOnPrimary}
         />
       </View>
@@ -37,8 +37,8 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
   },
   iconBox: {
-    width: 54,
-    height: 54,
+    width: 52,
+    height: 52,
     borderRadius: radius.lg,
     backgroundColor: colors.primary,
     alignItems: 'center',
@@ -54,7 +54,10 @@ const styles = StyleSheet.create({
     color: colors.textPrimary,
   },
   brandCompact: {
-    ...typography.heading,
+    fontSize: 20,
+    lineHeight: 24,
+    fontWeight: '800',
+    letterSpacing: -0.3,
   },
   brandAccent: {
     color: colors.primary,
@@ -62,6 +65,7 @@ const styles = StyleSheet.create({
   tagline: {
     ...typography.caption,
     color: colors.textSecondary,
-    marginTop: 2,
+    fontWeight: '500',
+    marginTop: 1,
   },
 });

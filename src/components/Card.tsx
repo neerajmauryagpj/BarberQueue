@@ -8,11 +8,14 @@ import {
 } from 'react-native';
 import { colors, radius, shadows, spacing } from '@/theme';
 
+export type CardVariant = 'default' | 'elevated' | 'muted' | 'highlighted';
+
 interface CardProps {
   children: React.ReactNode;
   onPress?: () => void;
   style?: StyleProp<ViewStyle>;
   elevated?: boolean;
+  variant?: CardVariant;
   accessibilityLabel?: string;
   accessibilityHint?: string;
 }
@@ -22,10 +25,16 @@ export function Card({
   onPress,
   style,
   elevated = true,
+  variant = 'default',
   accessibilityLabel,
   accessibilityHint,
 }: CardProps) {
-  const cardStyle = [styles.card, elevated && shadows.sm, style];
+  const cardStyle = [
+    styles.card,
+    variantStyles[variant],
+    elevated && variant !== 'muted' && (variant === 'elevated' ? shadows.md : shadows.sm),
+    style,
+  ];
 
   if (onPress) {
     return (
@@ -46,10 +55,8 @@ export function Card({
 
 const styles = StyleSheet.create({
   card: {
-    backgroundColor: colors.surface,
     borderRadius: radius.lg,
     borderWidth: 1,
-    borderColor: colors.border,
     padding: spacing.lg,
   },
   pressed: {
@@ -57,3 +64,22 @@ const styles = StyleSheet.create({
     backgroundColor: colors.primarySoft,
   },
 });
+
+const variantStyles: Record<CardVariant, ViewStyle> = {
+  default: {
+    backgroundColor: colors.surface,
+    borderColor: colors.border,
+  },
+  elevated: {
+    backgroundColor: colors.surface,
+    borderColor: colors.border,
+  },
+  muted: {
+    backgroundColor: colors.surfaceMuted,
+    borderColor: colors.border,
+  },
+  highlighted: {
+    backgroundColor: colors.primarySoft,
+    borderColor: colors.primaryBorder,
+  },
+};

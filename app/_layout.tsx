@@ -9,7 +9,6 @@ void SplashScreen.preventAutoHideAsync();
 
 export default function RootLayout() {
   useEffect(() => {
-    // Allow first frame to paint before hiding native splash.
     const timer = setTimeout(() => {
       void SplashScreen.hideAsync();
     }, 150);
@@ -30,7 +29,12 @@ export default function RootLayout() {
         <Stack.Screen name="index" />
         <Stack.Screen name="welcome" />
         <Stack.Screen name="network-error" />
-        <Stack.Screen name="mode-entry" />
+        <Stack.Screen name="(auth)" />
+        <Stack.Screen name="(customer)" />
+        <Stack.Screen name="(owner)" />
+        <Stack.Screen name="shops" />
+        <Stack.Screen name="shop/[id]" />
+        <Stack.Screen name="token/[id]" />
       </Stack>
     </SafeAreaProvider>
   );

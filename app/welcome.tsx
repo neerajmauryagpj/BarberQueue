@@ -2,9 +2,12 @@ import React, { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
-import { Badge, BrandLogo, Button, Card, ModalSheet, Screen } from '@/components';
+import { AlertBanner, Badge, BrandLogo, Button, Card, Screen } from '@/components';
+import { LegalModal, type LegalDocType } from '@/features/auth/components/LegalConsent';
+import { getPostAuthRoute } from '@/features/auth/routing';
 import { useNetworkStatus } from '@/hooks/useNetworkStatus';
 import { useAppStore } from '@/store/useAppStore';
+import { useAuthStore } from '@/store/useAuthStore';
 import { colors, radius, spacing, typography } from '@/theme';
 import type { AppMode } from '@/types/app';
 
@@ -13,147 +16,172 @@ export default function WelcomeScreen() {
   const { isOffline } = useNetworkStatus();
   const supabaseReachable = useAppStore((state) => state.supabaseReachable);
   const setSelectedMode = useAppStore((state) => state.setSelectedMode);
-  const [legalModal, setLegalModal] = useState<'terms' | 'privacy' | null>(null);
+  const session = useAuthStore((state) => state.session);
+  const profile = useAuthStore((state) => state.profile);
+  const [legalDoc, setLegalDoc] = useState<LegalDocType | null>(null);
 
   const handleSelectMode = (mode: AppMode) => {
     setSelectedMode(mode);
+
+    if (session) {
+      router.replace(getPostAuthRoute(profile, mode));
+      return;
+    }
+
     router.push({
-      pathname: '/mode-entry',
+      pathname: '/(auth)/login',
       params: { mode },
     });
   };
 
   return (
     <Screen scroll edges={['top', 'bottom', 'left', 'right']} contentContainerStyle={styles.content}>
-      <View style={styles.topRow}>
+      <View style={styles.brandSection}>
         <BrandLogo />
-      </View>
-
-      <View style={styles.statusRow}>
         {isOffline ? (
           <Badge label="Offline" tone="warning" />
         ) : supabaseReachable ? (
-          <Badge label="Connected" tone="success" />
+          <Badge label="Live & Connected" tone="success" />
         ) : (
-          <Badge label="Checking connection" tone="neutral" />
+          <Badge label="Checking connection" tone="info" />
         )}
       </View>
 
       <View style={styles.hero}>
         <Text style={styles.headline}>Join the queue from your phone.</Text>
         <Text style={styles.subheadline}>
-          Reach the shop when your turn is near. Choose how you want to continue.
+          Skip the waiting room. Track your live token and arrive right when your turn is near.
         </Text>
       </View>
 
       <View style={styles.cards}>
         <Card
+          variant="highlighted"
           onPress={() => handleSelectMode('customer')}
           accessibilityLabel="I'm a Customer"
           accessibilityHint="Find a barber shop and join its virtual queue"
-          style={styles.customerCard}
+          style={styles.modeCard}
         >
-          <View style={styles.cardHeader}>
+          <View style={styles.cardRow}>
             <View style={[styles.modeIcon, styles.customerIcon]}>
               <Ionicons name="person-outline" size={24} color={colors.textOnPrimary} />
             </View>
             <View style={styles.cardTextBlock}>
               <Text style={styles.cardTitle}>I’m a Customer</Text>
               <Text style={styles.cardDescription}>
-                Discover shops, get a live token, and track your estimated wait time.
+                Discover shops, get a token, and track live estimated wait times.
               </Text>
             </View>
-            <Ionicons name="chevron-forward" size={20} color={colors.primary} />
+            <View style={styles.arrowCircle}>
+              <Ionicons name="chevron-forward" size={18} color={colors.primary} />
+            </View>
           </View>
         </Card>
 
         <Card
+          variant="elevated"
           onPress={() => handleSelectMode('owner')}
           accessibilityLabel="I own a Shop"
           accessibilityHint="Manage your barber shop queue, walk-ins, and services"
+          style={styles.modeCard}
         >
-          <View style={styles.cardHeader}>
+          <View style={styles.cardRow}>
             <View style={[styles.modeIcon, styles.ownerIcon]}>
               <Ionicons name="storefront-outline" size={24} color={colors.primary} />
             </View>
             <View style={styles.cardTextBlock}>
               <Text style={styles.cardTitle}>I own a Shop</Text>
               <Text style={styles.cardDescription}>
-                Manage online and walk-in tokens, services, and barbers in one place.
+                Manage online and walk-in queues, services, and barbers easily.
               </Text>
             </View>
-            <Ionicons name="chevron-forward" size={20} color={colors.textSecondary} />
+            <View style={styles.arrowCircleMuted}>
+              <Ionicons name="chevron-forward" size={18} color={colors.textSecondary} />
+            </View>
           </View>
         </Card>
       </View>
 
-      <View style={styles.noteCard}>
-        <Ionicons name="mail-outline" size={18} color={colors.primary} />
-        <Text style={styles.noteText}>
-          Sign-in uses secure Email OTP verification. No phone SMS OTP required.
-        </Text>
+      <View style={styles.quickLinks}>
+        <Button
+          title="Browse Public Barber Shops"
+          variant="outline"
+          onPress={() => router.push('/shops')}
+          leftIcon={<Ionicons name="search-outline" size={18} color={colors.textPrimary} />}
+        />
+
+        <View style={styles.registerLinks}>
+          <Pressable
+            accessibilityRole="button"
+            hitSlop={8}
+            onPress={() =>
+              router.push({ pathname: '/(auth)/register', params: { mode: 'customer' } })
+            }
+          >
+            <Text style={styles.link}>Customer Register</Text>
+          </Pressable>
+          <Text style={styles.dot}>•</Text>
+          <Pressable
+            accessibilityRole="button"
+            hitSlop={8}
+            onPress={() =>
+              router.push({ pathname: '/(auth)/register', params: { mode: 'owner' } })
+            }
+          >
+            <Text style={styles.link}>Register Shop Owner</Text>
+          </Pressable>
+        </View>
       </View>
+
+      <AlertBanner
+        variant="info"
+        icon="mail-outline"
+        message="Sign-in uses secure Email OTP verification. Phone SMS OTP is not used."
+      />
 
       <View style={styles.footer}>
         {isOffline ? (
           <Button
             title="Check Network Status"
             variant="outline"
-            onPress={() => router.push({ pathname: '/network-error', params: { reason: 'offline' } })}
+            onPress={() =>
+              router.push({ pathname: '/network-error', params: { reason: 'offline' } })
+            }
           />
         ) : null}
 
         <View style={styles.legalRow}>
-          <Pressable
-            accessibilityRole="link"
-            hitSlop={8}
-            onPress={() => setLegalModal('terms')}
-          >
+          <Pressable accessibilityRole="link" hitSlop={8} onPress={() => setLegalDoc('terms')}>
             <Text style={styles.legalLink}>Terms of Service</Text>
           </Pressable>
-          <Text style={styles.legalSeparator}>•</Text>
-          <Pressable
-            accessibilityRole="link"
-            hitSlop={8}
-            onPress={() => setLegalModal('privacy')}
-          >
+          <Text style={styles.dot}>•</Text>
+          <Pressable accessibilityRole="link" hitSlop={8} onPress={() => setLegalDoc('privacy')}>
             <Text style={styles.legalLink}>Privacy Policy</Text>
           </Pressable>
         </View>
       </View>
 
-      <ModalSheet
-        visible={legalModal !== null}
-        onClose={() => setLegalModal(null)}
-        title={legalModal === 'terms' ? 'Terms of Service' : 'Privacy Policy'}
-      >
-        <Text style={styles.modalBody}>
-          {legalModal === 'terms'
-            ? 'BarberQueue provides virtual queue management for participating barber shops. Estimated waiting times are informational estimates and not guaranteed appointments.'
-            : 'BarberQueue uses your email address for OTP authentication and optional contact information solely to manage your queue tokens and reminders. Your private contact details are never displayed in public queue views.'}
-        </Text>
-        <Button title="Close" onPress={() => setLegalModal(null)} />
-      </ModalSheet>
+      <LegalModal visibleDoc={legalDoc} onClose={() => setLegalDoc(null)} />
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
   content: {
-    justifyContent: 'space-between',
+    paddingVertical: spacing['2xl'],
     gap: spacing.xl,
   },
-  topRow: {
-    marginTop: spacing.sm,
-  },
-  statusRow: {
-    marginTop: -spacing.sm,
+  brandSection: {
+    gap: spacing.md,
+    alignItems: 'flex-start',
   },
   hero: {
-    gap: spacing.sm,
+    gap: spacing.xs + 2,
   },
   headline: {
     ...typography.title,
+    fontSize: 26,
+    lineHeight: 32,
     color: colors.textPrimary,
   },
   subheadline: {
@@ -163,18 +191,17 @@ const styles = StyleSheet.create({
   cards: {
     gap: spacing.md,
   },
-  customerCard: {
-    borderColor: colors.primaryBorder,
-    backgroundColor: colors.primarySoft,
+  modeCard: {
+    padding: spacing.lg,
   },
-  cardHeader: {
+  cardRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.md,
   },
   modeIcon: {
-    width: 48,
-    height: 48,
+    width: 50,
+    height: 50,
     borderRadius: radius.md,
     alignItems: 'center',
     justifyContent: 'center',
@@ -183,13 +210,13 @@ const styles = StyleSheet.create({
     backgroundColor: colors.primary,
   },
   ownerIcon: {
-    backgroundColor: colors.primarySoft,
+    backgroundColor: colors.infoSoft,
     borderWidth: 1,
-    borderColor: colors.primaryBorder,
+    borderColor: colors.infoBorder,
   },
   cardTextBlock: {
     flex: 1,
-    gap: 4,
+    gap: 3,
   },
   cardTitle: {
     ...typography.heading,
@@ -199,26 +226,41 @@ const styles = StyleSheet.create({
     ...typography.caption,
     color: colors.textSecondary,
   },
-  noteCard: {
+  arrowCircle: {
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.primaryBorder,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  arrowCircleMuted: {
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    backgroundColor: colors.surfaceMuted,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  quickLinks: {
+    gap: spacing.md,
+  },
+  registerLinks: {
     flexDirection: 'row',
+    justifyContent: 'center',
     alignItems: 'center',
     gap: spacing.sm,
-    backgroundColor: colors.surface,
-    borderRadius: radius.md,
-    borderWidth: 1,
-    borderColor: colors.border,
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.md,
   },
-  noteText: {
-    ...typography.caption,
-    color: colors.textSecondary,
-    flex: 1,
+  link: {
+    ...typography.label,
+    color: colors.primary,
   },
   footer: {
     gap: spacing.md,
     marginTop: 'auto',
-    paddingBottom: spacing.sm,
+    paddingTop: spacing.xs,
   },
   legalRow: {
     flexDirection: 'row',
@@ -228,15 +270,11 @@ const styles = StyleSheet.create({
   },
   legalLink: {
     ...typography.caption,
-    color: colors.primary,
+    color: colors.textSecondary,
     fontWeight: '600',
   },
-  legalSeparator: {
+  dot: {
     ...typography.caption,
-    color: colors.textMuted,
-  },
-  modalBody: {
-    ...typography.body,
-    color: colors.textSecondary,
+    color: colors.textPlaceholder,
   },
 });

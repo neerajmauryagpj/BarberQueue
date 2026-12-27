@@ -9,7 +9,7 @@ import {
   type TextStyle,
   type ViewStyle,
 } from 'react-native';
-import { colors, radius, spacing, touchTarget, typography } from '@/theme';
+import { colors, radius, shadows, spacing, touchTarget, typography } from '@/theme';
 
 export type ButtonVariant = 'primary' | 'secondary' | 'outline' | 'danger' | 'ghost';
 
@@ -106,6 +106,7 @@ const variantStyles: Record<ButtonVariant, ViewStyle> = {
   primary: {
     backgroundColor: colors.primary,
     borderColor: colors.primary,
+    ...shadows.primary,
   },
   secondary: {
     backgroundColor: colors.primarySoft,

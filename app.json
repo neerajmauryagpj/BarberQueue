@@ -32,6 +32,13 @@
           "backgroundColor": "#FFFFFF"
         }
       ],
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Allow BarberQueue to use the camera to scan barber shop QR codes."
+        }
+      ],
+      "expo-notifications",
       "expo-status-bar"
     ],
     "experiments": {

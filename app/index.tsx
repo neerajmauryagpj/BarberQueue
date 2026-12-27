@@ -1,10 +1,12 @@
 import React, { useCallback, useEffect } from 'react';
-import { ImageBackground, StyleSheet, Text, View, ActivityIndicator } from 'react-native';
+import { ActivityIndicator, ImageBackground, StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import NetInfo from '@react-native-community/netinfo';
 import { envConfigError } from '@/lib/env';
 import { checkSupabaseConnection } from '@/lib/supabase';
+import { getPostAuthRoute } from '@/features/auth/routing';
 import { useAppStore } from '@/store/useAppStore';
+import { useAuthStore } from '@/store/useAuthStore';
 import { colors, spacing, typography } from '@/theme';
 
 const splashImage = require('../assets/images/splash.jpg');
@@ -12,6 +14,7 @@ const splashImage = require('../assets/images/splash.jpg');
 export default function InitialLoadingScreen() {
   const router = useRouter();
   const setSupabaseStatus = useAppStore((state) => state.setSupabaseStatus);
+  const hydrateAuth = useAuthStore((state) => state.hydrate);
 
   const bootstrap = useCallback(async () => {
     const startTime = Date.now();
@@ -38,13 +41,6 @@ export default function InitialLoadingScreen() {
     const health = await checkSupabaseConnection();
     setSupabaseStatus(health.ok, health.ok ? null : health.message);
 
-    // Keep loading screen brief so branding displays smoothly without unnecessary delay.
-    const elapsed = Date.now() - startTime;
-    const minDisplayMs = 800;
-    if (elapsed < minDisplayMs) {
-      await new Promise((resolve) => setTimeout(resolve, minDisplayMs - elapsed));
-    }
-
     if (!health.ok) {
       router.replace({
         pathname: '/network-error',
@@ -53,8 +49,23 @@ export default function InitialLoadingScreen() {
       return;
     }
 
+    const profile = await hydrateAuth();
+    const activeSession = useAuthStore.getState().session;
+
+    const elapsed = Date.now() - startTime;
+    const minDisplayMs = 600;
+    if (elapsed < minDisplayMs) {
+      await new Promise((resolve) => setTimeout(resolve, minDisplayMs - elapsed));
+    }
+
+    // Restore persisted session directly to the user's authorized mode.
+    if (activeSession) {
+      router.replace(getPostAuthRoute(profile));
+      return;
+    }
+
     router.replace('/welcome');
-  }, [router, setSupabaseStatus]);
+  }, [hydrateAuth, router, setSupabaseStatus]);
 
   useEffect(() => {
     void bootstrap();
