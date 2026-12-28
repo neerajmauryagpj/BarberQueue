@@ -6,6 +6,7 @@
     "scheme": "barberqueue",
     "orientation": "portrait",
     "userInterfaceStyle": "light",
+    "icon": "./assets/images/icon.png",
     "splash": {
       "image": "./assets/images/splash.jpg",
       "resizeMode": "contain",
@@ -16,7 +17,14 @@
       "supportsTablet": false
     },
     "android": {
-      "package": "com.barberqueue.app"
+      "package": "com.barberqueue.app",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/images/adaptive-icon.png",
+        "backgroundColor": "#FFFFFF"
+      },
+      "permissions": [
+        "android.permission.CAMERA"
+      ]
     },
     "web": {
       "bundler": "metro",
@@ -35,7 +43,8 @@
       [
         "expo-camera",
         {
-          "cameraPermission": "Allow BarberQueue to use the camera to scan barber shop QR codes."
+          "cameraPermission": "Allow BarberQueue to use the camera to scan barber shop QR codes.",
+          "recordAudioAndroid": false
         }
       ],
       "expo-notifications",
@@ -45,9 +54,15 @@
       "typedRoutes": true
     },
     "extra": {
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
       "eas": {
-        "projectId": "YOUR_EAS_PROJECT_ID"
+        "projectId": "087ba003-ca58-462f-aa6d-37f17ae87308"
       }
-    }
+    },
+    "owner": "neeraj.lko"
   }
 }
